@@ -12,6 +12,7 @@
     "test": "echo 'logic is tested in packages/core'"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@vercel/microfrontends": "2.4.1",
     "@wtw/core": "workspace:*",
     "@wtw/tokens": "workspace:*",
