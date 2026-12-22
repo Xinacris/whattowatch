@@ -12,7 +12,10 @@ export const PRODUCTION_SITE = new URL("https://whattowatchxinny.vercel.app");
  * shows its own image), the microfrontends proxy locally.
  */
 const host = process.env.VERCEL_ENV === "production" ? null : (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL);
-export const siteBase = process.env.VERCEL_ENV === "production" ? PRODUCTION_SITE : new URL(host ? `https://${host}` : "http://localhost:3024");
+/** Self-hosted (Docker): SITE_URL names the public origin. Vercel leaves it unset. */
+const selfHostedSite = process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
+export const siteBase =
+  selfHostedSite ?? (process.env.VERCEL_ENV === "production" ? PRODUCTION_SITE : new URL(host ? `https://${host}` : "http://localhost:3024"));
 
 /** Both apps' viewport: the browser chrome in the shelf colour. Each layout exports it as `viewport`. */
 export const siteViewport: Viewport = { themeColor: colors.shelf, colorScheme: "dark" };

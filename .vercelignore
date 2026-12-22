@@ -8,3 +8,7 @@
 **/node_modules
 test-results
 playwright-report
+docker-compose.selfhost.yml
+Dockerfile
+.dockerignore
+deploy

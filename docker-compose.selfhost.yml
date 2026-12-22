@@ -1,0 +1,61 @@
+# Self-hosting on Coolify ("Docker Compose" build pack, this file). Vercel ignores it.
+# router (Caddy) is the only service with a domain; it splits paths between web and match
+# the way Vercel microfrontends does. Live-mode rooms live in a local Redis, reached through
+# serverless-redis-http so the app's Upstash REST client works unchanged.
+services:
+  router:
+    build:
+      context: .
+      target: router
+    environment:
+      - SERVICE_FQDN_ROUTER_80
+    depends_on:
+      - web
+      - match
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        SITE_URL: ${SITE_URL:-https://whattowatch.mustafalieren.tr}
+    environment:
+      - TMDB_READ_TOKEN=${TMDB_READ_TOKEN}
+      - SITE_URL=${SITE_URL:-https://whattowatch.mustafalieren.tr}
+    restart: unless-stopped
+
+  match:
+    build:
+      context: .
+      target: match
+      args:
+        SITE_URL: ${SITE_URL:-https://whattowatch.mustafalieren.tr}
+    environment:
+      - TMDB_READ_TOKEN=${TMDB_READ_TOKEN}
+      - SITE_URL=${SITE_URL:-https://whattowatch.mustafalieren.tr}
+      - UPSTASH_REDIS_REST_URL=http://srh:80
+      - UPSTASH_REDIS_REST_TOKEN=${SERVICE_PASSWORD_SRH}
+    depends_on:
+      - srh
+    restart: unless-stopped
+
+  srh:
+    image: hiett/serverless-redis-http:latest
+    environment:
+      - SRH_MODE=env
+      - SRH_TOKEN=${SERVICE_PASSWORD_SRH}
+      - SRH_CONNECTION_STRING=redis://redis:6379
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-ttl"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  redis-data:

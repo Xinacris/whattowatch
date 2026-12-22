@@ -1,0 +1,12 @@
+# Does what Vercel microfrontends routing does (apps/web/microfrontends.json):
+# /match/* and the match app's asset prefix (/vc-ap-<hash>) go to match, the rest to web.
+# Coolify's Traefik terminates TLS in front of this.
+:80 {
+	@match path /match /match/* /vc-ap-*
+	handle @match {
+		reverse_proxy match:3001
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

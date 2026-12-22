@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/.turbo
+**/.vercel
+**/.expo
+**/.env
+**/.env.*
+!.env.example
+.git
+.screens
+brag-output*
+test-results
+playwright-report
+graphify-out
