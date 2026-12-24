@@ -1,12 +1,35 @@
-# Does what Vercel microfrontends routing does (apps/web/microfrontends.json):
-# /match/* and the match app's asset prefix (/vc-ap-<hash>) go to match, the rest to web.
-# Coolify's Traefik terminates TLS in front of this.
+# Does what Vercel does at the edge, for the self-hosted copy:
+# - microfrontends routing (apps/web/microfrontends.json): /match/* and the match app's
+#   asset prefix (/vc-ap-<hash>) go to match, the rest to web;
+# - X-Vercel-IP-Country, the visitor's country, which picks the default watch region.
+# Coolify's Traefik terminates TLS in front of this and appends the visitor's IP to
+# X-Forwarded-For. IP data: DB-IP Country Lite, CC BY 4.0 (https://db-ip.com).
+{
+	order geoip2_vars first
+	servers {
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+		trusted_proxies_strict
+	}
+	geoip2 {
+		databaseDirectory /geoip
+		editionID dbip-country-lite
+	}
+}
+
 :80 {
+	geoip2_vars trusted_proxies
+
+	# header_up replaces whatever the client sent, so the header can't be spoofed.
 	@match path /match /match/* /vc-ap-*
 	handle @match {
-		reverse_proxy match:3001
+		reverse_proxy match:3001 {
+			header_up X-Vercel-IP-Country {geoip2.country_code}
+		}
 	}
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy web:3000 {
+			header_up X-Vercel-IP-Country {geoip2.country_code}
+		}
 	}
 }
