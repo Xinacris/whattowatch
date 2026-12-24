@@ -6,7 +6,7 @@ A film series is one thing, wherever it shows up. Search "shrek" and you get one
 
 When there's two of you, start a movie night. Everyone swipes the same stack: right is yes, left is no, up is "seen it". You find out what you agreed on at the end.
 
-**https://whattowatchxinny.vercel.app**
+**https://whattowatch.mustafalieren.tr**
 
 ![The landing page: "What are we watching?" over a big search box, the movie-night door beside it, then shelves of posters](docs/landing.webp)
 
@@ -40,7 +40,7 @@ No accounts. You're an anonymous device id plus whatever name you type.
 | `packages/ui` | Shared web pieces for both Next apps: shell, poster, series card, provider list, server-only TMDB access and the cached title-meta loader. |
 | `packages/config` | Shared tsconfig and ESLint. |
 
-The two Next apps deploy as separate Vercel projects (`whattowatch-web`, `whattowatch-match`) in one microfrontends group, so `/match/*` is routed to the second one under the same domain. Both are connected to this repo: every push builds a preview, `main` deploys production, and `turbo-ignore` skips a project the commit doesn't touch.
+The two Next apps run on a self-hosted Coolify server as one Docker Compose app (`docker-compose.selfhost.yml`): a Caddy router (`deploy/Caddyfile`) sends `/match/*` and the match app's assets to the second app under the same domain, sets the visitor's country for the default region (ip-location-db, public domain), and live rooms use a local Redis behind serverless-redis-http. The apps still use `@vercel/microfrontends` for their config and cross-app links.
 
 ## Running it
 
@@ -66,7 +66,7 @@ Mobile:
 
 ```sh
 cd apps/mobile
-EXPO_PUBLIC_API_URL=https://whattowatchxinny.vercel.app npx expo start
+EXPO_PUBLIC_API_URL=https://whattowatch.mustafalieren.tr npx expo start
 ```
 
 ## Checks
@@ -74,7 +74,7 @@ EXPO_PUBLIC_API_URL=https://whattowatchxinny.vercel.app npx expo start
 ```sh
 pnpm turbo run lint typecheck test build   # everything, including both mobile exports
 pnpm e2e                                    # Playwright: rounds, results, live rooms and search, locally
-E2E_BASE_URL=https://whattowatchxinny.vercel.app pnpm e2e   # the same against production (add E2E_LIVE=1 for live rooms)
+E2E_BASE_URL=https://whattowatch.mustafalieren.tr pnpm e2e   # the same against production (add E2E_LIVE=1 for live rooms)
 SCREENS=1 pnpm e2e e2e/screens.spec.ts                      # screenshots into .screens/ (add README=1 to refresh docs/*.webp)
 npx knip                                                    # unused files, exports and dependencies
 ```

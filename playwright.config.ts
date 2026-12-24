@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { protectionHeaders } from "./e2e/protection";
 
 // Local: production builds of web + match (memory room store) behind the microfrontends proxy.
-// Remote: E2E_BASE_URL=https://whattowatchxinny.vercel.app pnpm e2e
+// Remote: E2E_BASE_URL=https://whattowatch.mustafalieren.tr pnpm e2e
 // Protected preview: also set VERCEL_AUTOMATION_BYPASS_SECRET (the web project's "Protection Bypass for Automation").
 const remote = process.env.E2E_BASE_URL;
 // Linux with the NVIDIA driver: WebKit's GPU compositor segfaults inside libnvidia-eglcore at random.

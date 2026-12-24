@@ -15,7 +15,7 @@
       },
       "bundleIdentifier": "app.whattowatch.mobile",
       "associatedDomains": [
-        "applinks:whattowatchxinny.vercel.app"
+        "applinks:whattowatch.mustafalieren.tr"
       ]
     },
     "android": {
@@ -33,7 +33,7 @@
           "data": [
             {
               "scheme": "https",
-              "host": "whattowatchxinny.vercel.app",
+              "host": "whattowatch.mustafalieren.tr",
               "pathPrefix": "/match"
             }
           ],

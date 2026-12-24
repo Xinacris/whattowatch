@@ -6,7 +6,7 @@ import { fontVars } from "./fonts";
 import { PrefsProvider } from "./prefs-client";
 import { Shell } from "./shell";
 
-export const PRODUCTION_SITE = new URL("https://whattowatchxinny.vercel.app");
+export const PRODUCTION_SITE = new URL("https://whattowatch.mustafalieren.tr");
 /**
  * Where absolute metadata URLs (link preview images) point: this deployment on Vercel (a preview
  * shows its own image), the microfrontends proxy locally.
