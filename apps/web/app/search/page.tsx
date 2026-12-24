@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isSearchMode, loosenOptions, MIN_QUERY, parseSearch, providersInRegion, searchHref, t, TmdbError, MAX_SEARCH_PAGES } from "@wtw/core";
+import { isSearchMode, loosenOptions, MIN_QUERY, parseSearch, pickableServices, providersInRegion, searchHref, t, TmdbError, MAX_SEARCH_PAGES } from "@wtw/core";
 import { Notice, SearchBox } from "@wtw/ui";
 import { getPrefs, tmdb } from "@wtw/ui/server";
 import { ResultGrid } from "@/components/result-grid";
@@ -16,7 +16,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const searching = isSearchMode(f);
   const [found, providers] = await Promise.all([
     runSearch(f, region, tmdbLang, services).catch((e: unknown) => { if (e instanceof TmdbError && e.transient) return "busy" as const; throw e; }),
-    providersInRegion(tmdb(), region, tmdbLang).then((ps) => ps.filter((p) => !/channel/i.test(p.name)).slice(0, 18)).catch(() => []),
+    providersInRegion(tmdb(), region, tmdbLang).then(pickableServices).catch(() => []),
   ]);
   const heading = searching ? t(lang, "search.results", { q: f.q }) : t(lang, "search.browse");
 

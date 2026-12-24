@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text } from "react-native";
 import { router } from "expo-router";
-import { formatRuntime, freshLink, GENRES, genreName, makeSeed, MAX_GENRES, sanitizeFilters, type Era, type Kind, type Provider } from "@wtw/core";
+import { formatRuntime, freshLink, GENRES, genreName, makeSeed, MAX_GENRES, pickableServices, sanitizeFilters, type Era, type Kind, type Provider } from "@wtw/core";
 import { Btn, Chip, Field, Section } from "@/components/ui";
 import { api } from "@/lib/api";
 import { usePrefs } from "@/lib/prefs";
@@ -27,7 +27,7 @@ export default function Setup() {
   useEffect(() => {
     void getViewer().then((v) => setName(v.name));
     api.status().then((st) => { setLive(st.live); if (st.live) setMode("live"); }, () => {});
-    api.providers(region, lang).then((r) => setProviders(r.providers.filter((p) => !/channel/i.test(p.name)).slice(0, 18)), () => {});
+    api.providers(region, lang).then((r) => setProviders(pickableServices(r.providers)), () => {});
   }, [region, lang]);
 
   async function go() {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { providersInRegion, t } from "@wtw/core";
+import { pickableServices, providersInRegion, t } from "@wtw/core";
 import { getPrefs, tmdb } from "@wtw/ui/server";
 import { SetupForm } from "@/components/client-only";
 import { getRoomStore } from "@/lib/store";
@@ -8,9 +8,8 @@ export const metadata: Metadata = { title: "New movie night" };
 
 async function providers(region: string, tl: string) {
   try {
-    // Resold "channels" (Amazon Channel, Apple TV channel) are noise here: people know what app they open.
     const all = await providersInRegion(tmdb(), region, tl);
-    return all.filter((p) => !/channel/i.test(p.name)).slice(0, 18).map(({ id, name, logo }) => ({ id, name, logo }));
+    return pickableServices(all).map(({ id, name, logo }) => ({ id, name, logo }));
   } catch {
     return []; // region without data, or TMDB down: setup still works, just without the service filter
   }

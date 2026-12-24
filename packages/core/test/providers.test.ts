@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { providerHome, providerHref } from "../src";
+import { pickableServices, providerHome, providerHref } from "../src";
 
 const JW = "https://www.themoviedb.org/tv/105248/watch?locale=TR";
 
@@ -16,5 +16,17 @@ describe("provider links", () => {
   });
   it("homes are https and unique per id", () => {
     for (const id of [8, 9, 2, 350, 1899, 342, 1904]) expect(providerHome(id)).toMatch(/^https:\/\//);
+  });
+});
+
+describe("pickable services", () => {
+  const p = (name: string, id = name.length) => ({ id, name, logo: null });
+  it("keeps subscriptions and drops channels, stores and JustWatch", () => {
+    const names = ["Netflix", "Apple TV Store", "JustWatch TV Beta", "puhutv", "HBO Max Amazon Channel", "Amazon Video", "Google Play Movies",
+      "YouTube", "YouTube Premium", "Sky Store", "Videobuster", "Paramount Plus Apple TV channel", "Exxen", "Apple TV"];
+    expect(pickableServices(names.map((n) => p(n))).map((x) => x.name)).toEqual(["Netflix", "puhutv", "YouTube Premium", "Exxen", "Apple TV"]);
+  });
+  it("caps the list at 18", () => {
+    expect(pickableServices(Array.from({ length: 30 }, (_, i) => p(`Service ${i}`, i)))).toHaveLength(18);
   });
 });

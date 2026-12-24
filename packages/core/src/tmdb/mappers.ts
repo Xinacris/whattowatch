@@ -71,6 +71,18 @@ export function streamingOnly(all: Provider[]): Provider[] {
   return subs.filter((p, i) => subs.findIndex((q) => q.id === p.id) === i);
 }
 
+/**
+ * Rent/buy stores and TMDB's list entries that aren't a subscription you'd pick: resold
+ * "channels" (Amazon Channel, Apple TV channel), stores, JustWatch's own TV.
+ * TMDB's region list doesn't say which is which, so it goes by name.
+ */
+const NOT_A_SERVICE = [/channel/i, /\bstore\b/i, /^justwatch/i, /^(amazon video|google play movies|youtube|videobuster|fandango at home|vudu)$/i];
+
+/** The services worth offering as a filter in a region: subscriptions only, at most 18. */
+export function pickableServices<T extends { name: string }>(all: T[]): T[] {
+  return all.filter((p) => !NOT_A_SERVICE.some((re) => re.test(p.name.trim()))).slice(0, 18);
+}
+
 export function regionProviders(detail: RawDetail, region: string): RawRegionProviders | undefined {
   return detail["watch/providers"]?.results?.[region.toUpperCase()];
 }
