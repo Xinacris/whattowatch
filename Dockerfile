@@ -38,20 +38,22 @@ CMD ["node", "apps/match/server.js"]
 
 # The router: Caddy with the geoip2 plugin and deploy/Caddyfile baked in.
 # It sets X-Vercel-IP-Country from the visitor's IP, the header the apps read on Vercel.
+# v1.4.0 accepts a fixed list of database types; ip-location-db's file has GeoLite2's
+# layout but its own type name, so that name is added to the list before building.
 FROM caddy:2-builder-alpine AS router-build
-RUN xcaddy build --with github.com/zhangjiayin/caddy-geoip2@v1.4.0
+RUN apk add --no-cache git \
+ && git clone --depth 1 --branch v1.4.0 https://github.com/zhangjiayin/caddy-geoip2 /src/caddy-geoip2 \
+ && sed -i 's/"GeoLite2-Country":/"GeoLite2-Country", "Country (compat=GeoLite2-Country)":/' /src/caddy-geoip2/replacer/replacer.go \
+ && grep -q 'Country (compat=GeoLite2-Country)' /src/caddy-geoip2/replacer/replacer.go \
+ && xcaddy build --with github.com/zhangjiayin/caddy-geoip2=/src/caddy-geoip2
 
-# IP to country: DB-IP Country Lite (CC BY 4.0, https://db-ip.com), no account needed.
-# This month's file, or last month's early in a month. A rebuild refreshes it.
+# IP to country: ip-location-db "user-country" (PDDL, public domain; no attribution needed),
+# https://github.com/sapics/ip-location-db. Updated daily upstream; a rebuild refreshes it.
 FROM alpine:3 AS geodb
-RUN set -e; y=$(date -u +%Y); m=$(date -u +%m); m=${m#0}; \
-    py=$y; pm=$((m - 1)); [ "$pm" -eq 0 ] && pm=12 && py=$((y - 1)); \
-    for ym in "$y-$(printf %02d "$m")" "$py-$(printf %02d "$pm")"; do \
-      wget -qO /tmp/db.gz "https://download.db-ip.com/free/dbip-country-lite-$ym.mmdb.gz" && break; \
-    done; \
-    gunzip -c /tmp/db.gz > /dbip-country-lite.mmdb; test -s /dbip-country-lite.mmdb
+RUN wget -qO /user-country.mmdb https://github.com/sapics/ip-location-db/releases/download/latest/user-country.mmdb \
+ && test -s /user-country.mmdb
 
 FROM caddy:2-alpine AS router
 COPY --from=router-build /usr/bin/caddy /usr/bin/caddy
-COPY --from=geodb /dbip-country-lite.mmdb /geoip/dbip-country-lite.mmdb
+COPY --from=geodb /user-country.mmdb /geoip/user-country.mmdb
 COPY deploy/Caddyfile /etc/caddy/Caddyfile

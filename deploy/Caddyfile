@@ -3,7 +3,7 @@
 #   asset prefix (/vc-ap-<hash>) go to match, the rest to web;
 # - X-Vercel-IP-Country, the visitor's country, which picks the default watch region.
 # Coolify's Traefik terminates TLS in front of this and appends the visitor's IP to
-# X-Forwarded-For. IP data: DB-IP Country Lite, CC BY 4.0 (https://db-ip.com).
+# X-Forwarded-For. IP data: ip-location-db user-country, PDDL (github.com/sapics/ip-location-db).
 {
 	order geoip2_vars first
 	servers {
@@ -13,7 +13,7 @@
 	}
 	geoip2 {
 		databaseDirectory /geoip
-		editionID dbip-country-lite
+		editionID user-country
 	}
 }
 
