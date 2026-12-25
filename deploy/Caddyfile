@@ -20,6 +20,17 @@
 :80 {
 	geoip2_vars trusted_proxies
 
+	# AI-training crawlers walk every TMDB id (2 pages a second, around the clock) and filled the
+	# disk with one-off cache entries. robots.txt (apps/web/app/robots.ts, same list) asks them to
+	# stay out; this stops them now. Google, Bing and AI search bots are not on the list.
+	@ai_crawler {
+		header_regexp User-Agent (?i)(GPTBot|ClaudeBot|CCBot|Bytespider|meta-externalagent)
+		path /title/* /person/* /collection/* /search /api/* /match/api/*
+	}
+	handle @ai_crawler {
+		respond "See /robots.txt" 403
+	}
+
 	# header_up replaces whatever the client sent, so the header can't be spoofed.
 	@match path /match /match/* /vc-ap-*
 	handle @match {
