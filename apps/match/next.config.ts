@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import path from "node:path";
 import type { NextConfig } from "next";
 import { withMicrofrontends } from "@vercel/microfrontends/next/config";
@@ -12,6 +13,8 @@ const nextConfig: NextConfig = {
     // Trace from the monorepo root so the workspace packages are included.
     outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   }),
+  // Next never deletes from its fetch cache; this handler caps it (FETCH_CACHE_MAX_MB).
+  cacheHandler: createRequire(import.meta.url).resolve("@wtw/ui/fetch-cache-handler"),
   images: { remotePatterns: [{ protocol: "https", hostname: "image.tmdb.org" }] },
 };
 
